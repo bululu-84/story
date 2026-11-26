@@ -4,8 +4,11 @@
 
 ## 在线访问
 
-- 当前已部署并验证可访问：https://ai-guobao-guide.app.workbuddy.host/?sharecode=BZKOJGY6FI
-- GitHub 仓库与 GitHub Pages：连接器账号 `bululu-84` 的当前授权缺少「创建仓库」权限，待补充授权后推送；预期 Pages 地址为 `https://bululu-84.github.io/`。
+- **GitHub Pages（正式成果链接，已验证）**：https://bululu-84.github.io/story/
+- **GitHub 仓库（公开）**：https://github.com/bululu-84/story （分支 `main`，27 个文件，含 20 张真实文物照片）
+- 备用预览链接（WorkBuddy 托管，需分享码）：https://ai-guobao-guide.app.workbuddy.host/?sharecode=BZKOJGY6FI
+
+部署状态：Pages 来源为 `main` / `root`，构建状态 `built`；线上首页 HTTP 200、文物照片 HTTP 200（`image/jpeg`）、浏览器实拍渲染无破图。
 
 ## 本地运行
 

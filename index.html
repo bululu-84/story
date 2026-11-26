@@ -423,8 +423,9 @@ footer p{font-size:13px;color:var(--ink-2);margin:0 0 14px;line-height:1.9;}
       <h3>运行说明（代码类作品附）</h3>
       <ol>
         <li>本项目由 <code>index.html</code> 与 <code>images/</code> 图片目录组成，无依赖、无需安装、无需构建；<strong>直接双击 index.html 用浏览器打开</strong>即可完整运行（图片已本地化，离线也能显示）。</li>
-        <li>如需公网访问：新建 GitHub 仓库 → 上传 <code>index.html</code> <strong>和整个 <code>images/</code> 目录</strong> → Settings → Pages → Source 选择 <code>main</code> 分支 / <code>root</code> 目录 → 保存后获得 <code>https://用户名.github.io/仓库名/</code>。</li>
-        <li>把上一步得到的网址填入实验报告封面的「成果链接」一栏，即为可访问的作品链接。</li>
+        <li><strong>本作品已部署到 GitHub Pages 并验证可访问：</strong><a href="https://bululu-84.github.io/story/" target="_blank" rel="noopener">https://bululu-84.github.io/story/ ↗</a>；源代码仓库为 <a href="https://github.com/bululu-84/story" target="_blank" rel="noopener">github.com/bululu-84/story ↗</a>（公开，main 分支）。</li>
+        <li>复现部署：新建公开 GitHub 仓库 → 上传 <code>index.html</code> <strong>和整个 <code>images/</code> 目录</strong>及 <code>.nojekyll</code> → Settings → Pages → Source 选择 <code>main</code> 分支 / <code>root</code> 目录 → 保存后获得 <code>https://用户名.github.io/仓库名/</code>。仓库内 <code>.github/workflows/verify.yml</code> 会在每次推送时自动校验站点完整性。</li>
+        <li>把上面的 Pages 网址填入实验报告封面的「成果链接」一栏，即为可访问的作品链接。</li>
         <li>朗读功能需浏览器支持 Web Speech API（Chrome / Edge 等）；不支持时其余功能不受影响。</li>
       </ol>
     </div>
