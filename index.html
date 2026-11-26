@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AI 文物解说台 —— 以央视纪录片《如果国宝会说话》中的十件国宝为蓝本，可切换风格、可朗读、可追问、可溯源的交互式网页作品。">
+<title>如果国宝会说话 · AI 文物解说台</title>
+<style>
+:root{
+  --paper:#f6f1e7;
+  --paper-2:#fffdf7;
+  --paper-3:#efe7d7;
+  --ink:#24211c;
+  --ink-2:#5d564a;
+  --ink-3:#8b8272;
+  --cinnabar:#a8372b;
+  --cinnabar-soft:#c45b48;
+  --bronze:#557a68;
+  --gold:#b08d47;
+  --line:rgba(36,33,28,.13);
+  --line-2:rgba(36,33,28,.07);
+  --shadow:0 10px 34px rgba(56,44,28,.09);
+  --serif:"Songti SC","STSong","SimSun","Noto Serif SC","Source Han Serif SC",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;scroll-padding-top:78px;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 12% 8%,rgba(176,141,71,.07),transparent 34%),
+    radial-gradient(circle at 88% 42%,rgba(85,122,104,.06),transparent 32%);
+}
+a{color:var(--cinnabar);text-decoration:none;border-bottom:1px solid rgba(168,55,43,.32);transition:.2s;}
+a:hover{color:var(--cinnabar-soft);border-bottom-color:var(--cinnabar-soft);background:rgba(168,55,43,.05);}
+img,svg{display:block;max-width:100%;}
+button,input{font-family:inherit;font-size:inherit;}
+button{cursor:pointer;}
+::selection{background:rgba(168,55,43,.18);}
+
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto;}
+.serif{font-family:var(--serif);}
+.eyebrow{font-size:12px;letter-spacing:.22em;color:var(--cinnabar);font-weight:700;}
+.sec-head{margin-bottom:34px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+.sec-head h2{font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);margin:8px 0 6px;letter-spacing:.04em;font-weight:600;}
+.sec-head p{margin:0;color:var(--ink-2);font-size:14px;max-width:640px;}
+.sec-num{font-family:var(--serif);font-size:13px;color:var(--gold);letter-spacing:.3em;}
+section{padding:82px 0;border-bottom:1px solid var(--line-2);}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,241,231,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+.topbar .wrap{display:flex;align-items:center;gap:26px;height:66px;}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.08em;border:0;color:var(--ink);white-space:nowrap;}
+.brand:hover{background:none;}
+.seal{width:32px;height:32px;border-radius:4px;background:var(--cinnabar);color:#fff8ec;display:grid;place-items:center;font-family:var(--serif);font-size:15px;line-height:1;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);}
+.nav{display:flex;gap:24px;margin-left:auto;align-items:center;flex-wrap:wrap;}
+.nav a{font-size:13.5px;color:var(--ink-2);border:0;letter-spacing:.04em;white-space:nowrap;}
+.nav a:hover{color:var(--cinnabar);background:none;}
+.nav a.ext{color:var(--bronze);}
+.nav a.ext::after{content:" ↗";font-size:11px;}
+.nav-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--ink);font-size:13px;}
+
+/* ---------- hero ---------- */
+.hero{border-bottom:1px solid var(--line-2);padding:76px 0 0;overflow:hidden;}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;}
+.hero h1{font-family:var(--serif);font-size:clamp(40px,5.6vw,68px);line-height:1.22;margin:16px 0 20px;letter-spacing:.06em;font-weight:600;}
+.hero h1 em{font-style:normal;color:var(--cinnabar);}
+.hero-lead{font-size:16px;color:var(--ink-2);max-width:560px;margin:0 0 12px;line-height:1.95;}
+.hero-lead strong{color:var(--ink);font-weight:600;}
+.hero-note{font-size:13px;color:var(--ink-3);margin:0 0 30px;}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 21px;border-radius:4px;font-size:14px;letter-spacing:.04em;border:1px solid transparent;transition:.22s;}
+.btn-primary{background:var(--cinnabar);color:#fffaf0;border-color:var(--cinnabar);box-shadow:0 6px 18px rgba(168,55,43,.2);}
+.btn-primary:hover{background:#922d23;color:#fff;border-color:#922d23;transform:translateY(-2px);}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+.btn-ghost:hover{border-color:var(--cinnabar);color:var(--cinnabar);background:rgba(168,55,43,.04);}
+.btn-mini{padding:7px 13px;font-size:12.5px;border-radius:4px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2);}
+.btn-mini:hover{border-color:var(--cinnabar);color:var(--cinnabar);background:#fff;}
+.btn-mini.active{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar);}
+.btn-mini.active:hover{color:#fff;background:#922d23;}
+.hero-art{position:relative;display:grid;place-items:center;min-height:400px;}
+.halo{position:absolute;width:min(430px,90%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(176,141,71,.16),rgba(176,141,71,.03) 62%,transparent 70%);}
+.sunbird{width:min(400px,88%);animation:spin 90s linear infinite;color:var(--gold);z-index:1;}
+.hero-photo{position:absolute;width:min(238px,58%);aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid var(--paper-2);box-shadow:0 14px 40px rgba(56,44,28,.26),0 0 0 1px var(--gold);z-index:2;background:#1a1712;}
+.hero-photo img{width:100%;height:100%;object-fit:cover;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.art-caption{position:absolute;bottom:6px;right:6px;font-size:11.5px;color:var(--ink-3);letter-spacing:.08em;background:rgba(246,241,231,.9);padding:3px 9px;border-radius:3px;z-index:3;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:70px;border-top:1px solid var(--line);}
+.stat{padding:22px 18px 24px;border-right:1px solid var(--line-2);}
+.stat:last-child{border-right:0;}
+.stat b{display:block;font-family:var(--serif);font-size:29px;color:var(--cinnabar);line-height:1.2;font-weight:600;}
+.stat span{font-size:12.5px;color:var(--ink-2);letter-spacing:.06em;}
+
+/* ---------- gallery ---------- */
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:26px;align-items:center;}
+.filters .lbl{font-size:12.5px;color:var(--ink-3);margin-right:4px;letter-spacing:.08em;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:16px;}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;transition:.25s;position:relative;display:flex;flex-direction:column;}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:rgba(168,55,43,.4);}
+.card.selected{border-color:var(--cinnabar);box-shadow:0 0 0 2px rgba(168,55,43,.14);}
+.card-art{height:172px;display:grid;place-items:center;background:linear-gradient(150deg,var(--paper-3),var(--paper-2));position:relative;border-bottom:1px solid var(--line-2);overflow:hidden;}
+.card-art img{width:100%;height:100%;object-fit:cover;transition:.35s;}
+.card:hover .card-art img{transform:scale(1.06);}
+.card-ep{position:absolute;top:10px;left:10px;font-size:11px;letter-spacing:.06em;background:rgba(255,253,247,.92);border:1px solid var(--line);padding:2px 8px;border-radius:3px;color:var(--ink-2);}
+.card-body{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column;}
+.card-body h3{font-family:var(--serif);font-size:20px;margin:0 0 3px;font-weight:600;letter-spacing:.04em;}
+.card-era{font-size:12px;color:var(--cinnabar);letter-spacing:.05em;}
+.card-meta{font-size:12px;color:var(--ink-3);margin-top:9px;line-height:1.6;}
+.card-act{margin-top:12px;font-size:12.5px;color:var(--bronze);letter-spacing:.05em;display:flex;align-items:center;gap:5px;}
+.card-act::after{content:"→";transition:.2s;}
+.card:hover .card-act::after{transform:translateX(4px);}
+
+/* ---------- studio ---------- */
+.studio-grid{display:grid;grid-template-columns:350px 1fr;gap:22px;align-items:start;}
+.panel{background:var(--paper-2);border:1px solid var(--line);border-radius:7px;box-shadow:var(--shadow);}
+.info-panel{padding:22px;}
+.info-art{height:272px;border-radius:5px;display:grid;place-items:center;background:linear-gradient(160deg,var(--paper-3),#f9f4e9);border:1px solid var(--line-2);margin-bottom:18px;overflow:hidden;padding:8px;}
+.info-art img{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px;box-shadow:0 4px 16px rgba(56,44,28,.12);}
+.info-panel h3{font-family:var(--serif);font-size:27px;margin:0 0 2px;letter-spacing:.06em;font-weight:600;}
+.info-sub{font-size:12.5px;color:var(--ink-3);margin:0 0 16px;letter-spacing:.06em;}
+.kv{display:grid;grid-template-columns:62px 1fr;gap:7px 10px;font-size:13px;padding:14px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);}
+.kv dt{color:var(--ink-3);}
+.kv dd{margin:0;color:var(--ink);}
+.link-group{margin-top:16px;}
+.link-title{font-size:11.5px;letter-spacing:.14em;color:var(--ink-3);margin-bottom:9px;text-transform:uppercase;}
+.link-list{display:flex;flex-direction:column;gap:7px;}
+.link-list a{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;border:1px solid var(--line-2);background:var(--paper);border-radius:4px;padding:8px 11px;color:var(--ink-2);}
+.link-list a:hover{color:var(--cinnabar);border-color:rgba(168,55,43,.35);background:#fff;}
+.link-list a span.ar{color:var(--ink-3);font-size:11px;}
+.credit{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:14px 0 0;}
+
+.console{display:flex;flex-direction:column;overflow:hidden;}
+.console-head{display:flex;align-items:center;gap:10px;padding:13px 18px;background:var(--paper-3);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bronze);box-shadow:0 0 0 4px rgba(85,122,104,.15);}
+.console-head b{font-size:13px;letter-spacing:.06em;font-weight:600;}
+.badge{font-size:11px;color:var(--bronze);border:1px solid rgba(85,122,104,.35);border-radius:20px;padding:1px 9px;background:rgba(85,122,104,.06);}
+.progress{margin-left:auto;font-size:12px;color:var(--ink-3);}
+.progress b{color:var(--cinnabar);font-family:var(--serif);font-size:16px;}
+.console-body{padding:20px 22px 22px;}
+.mode-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.mode-row .lbl{font-size:12px;color:var(--ink-3);margin-right:2px;letter-spacing:.08em;}
+.action-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.output{min-height:262px;max-height:340px;overflow-y:auto;background:linear-gradient(180deg,#fbf7ed,#f8f3e7);border:1px solid var(--line);border-left:3px solid var(--cinnabar);border-radius:0 5px 5px 0;padding:20px 22px;font-family:var(--serif);font-size:15.5px;line-height:2;white-space:pre-wrap;word-break:break-word;color:var(--ink);cursor:default;}
+.output::-webkit-scrollbar{width:7px;}
+.output::-webkit-scrollbar-thumb{background:rgba(36,33,28,.18);border-radius:4px;}
+.caret{display:inline-block;width:2px;height:1em;background:var(--cinnabar);vertical-align:-.15em;animation:blink .8s steps(1) infinite;margin-left:2px;}
+@keyframes blink{50%{opacity:0;}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center;}
+.tools .hint{font-size:11.5px;color:var(--ink-3);margin-left:auto;}
+.ask{margin-top:22px;border-top:1px dashed var(--line);padding-top:18px;}
+.ask h4{font-family:var(--serif);font-size:16px;margin:0 0 4px;font-weight:600;}
+.ask p.tip{font-size:12px;color:var(--ink-3);margin:0 0 12px;}
+.ask-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px;}
+.chip{font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);}
+.chip:hover{border-color:var(--cinnabar);color:var(--cinnabar);background:#fff;}
+.ask-input{display:flex;gap:8px;}
+.ask-input input{flex:1;min-width:0;padding:10px 13px;border:1px solid var(--line);border-radius:4px;background:var(--paper-2);color:var(--ink);outline:none;}
+.ask-input input:focus{border-color:var(--cinnabar);box-shadow:0 0 0 3px rgba(168,55,43,.09);}
+.answer{margin-top:12px;padding:13px 16px;background:var(--paper-3);border-radius:5px;font-size:13.5px;line-height:1.85;color:var(--ink-2);display:none;}
+.answer.show{display:block;}
+.answer b{color:var(--cinnabar);}
+.disclaimer{font-size:11.5px;color:var(--ink-3);line-height:1.8;margin:16px 0 0;padding:12px 14px;background:rgba(85,122,104,.06);border-radius:4px;border:1px solid rgba(85,122,104,.16);}
+
+/* ---------- episodes ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--paper-2);}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px;}
+thead th{background:var(--paper-3);text-align:left;padding:13px 16px;font-weight:600;color:var(--ink-2);font-size:12.5px;letter-spacing:.08em;border-bottom:1px solid var(--line);}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--line-2);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:0;}
+tbody tr:hover{background:rgba(176,141,71,.05);}
+td.name{font-family:var(--serif);font-size:16px;font-weight:600;white-space:nowrap;}
+td.num{color:var(--gold);font-family:var(--serif);font-size:15px;}
+.tag{font-size:11px;padding:2px 8px;border-radius:3px;background:rgba(168,55,43,.08);color:var(--cinnabar);white-space:nowrap;}
+.tag.s2{background:rgba(85,122,104,.1);color:var(--bronze);}
+.ext-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;font-size:13px;}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;}
+.about-card{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:22px 24px;}
+.about-card h3{font-family:var(--serif);font-size:19px;margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:10px;}
+.about-card h3 i{font-style:normal;font-size:12px;color:#fff;background:var(--cinnabar);width:23px;height:23px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:var(--sans);}
+.about-card p,.about-card li{font-size:13.5px;color:var(--ink-2);line-height:1.9;}
+.about-card ul{padding-left:19px;margin:0;}
+.about-card p{margin:0 0 8px;}
+.about-card strong{color:var(--ink);}
+.iter{width:100%;border-collapse:collapse;font-size:12.5px;min-width:0;margin-top:6px;}
+.iter th{text-align:left;background:var(--paper-3);padding:8px 9px;color:var(--ink-2);font-size:11.5px;border-bottom:1px solid var(--line);}
+.iter td{padding:9px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2);line-height:1.7;}
+.run{margin-top:16px;background:var(--paper-3);border:1px solid var(--line);border-radius:6px;padding:20px 24px;}
+.run h3{font-family:var(--serif);font-size:18px;margin:0 0 10px;}
+.run ol{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);line-height:2;}
+.run code{background:var(--paper-2);border:1px solid var(--line);padding:1px 6px;border-radius:3px;font-size:12.5px;color:var(--cinnabar);}
+
+/* ---------- footer ---------- */
+footer{padding:56px 0 40px;background:#efe8d9;}
+.foot-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;}
+footer h3{font-family:var(--serif);font-size:20px;margin:0 0 10px;font-weight:600;}
+footer p{font-size:13px;color:var(--ink-2);margin:0 0 14px;line-height:1.9;}
+.res-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;}
+.res-grid a{font-size:13px;border:0;display:flex;align-items:center;gap:6px;color:var(--ink-2);}
+.res-grid a::before{content:"↗";color:var(--cinnabar);font-size:11px;}
+.res-grid a:hover{background:none;color:var(--cinnabar);}
+.foot-bottom{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-3);line-height:1.8;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fbf6ea;padding:10px 20px;border-radius:5px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:var(--shadow);}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-art{min-height:290px;order:-1;}
+  .sunbird{width:min(290px,72%);}
+  .studio-grid{grid-template-columns:1fr;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .stat:nth-child(2){border-right:0;}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line-2);}
+  .nav{display:none;position:absolute;top:66px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 24px;flex-direction:column;align-items:flex-start;gap:13px;}
+  .nav.open{display:flex;}
+  .nav-toggle{display:block;}
+}
+@media(max-width:600px){
+  .wrap{width:min(100% - 32px,1180px);}
+  section{padding:58px 0;}
+  .hero{padding-top:46px;}
+  .stats{margin-top:44px;}
+  .stat{padding:16px 10px;}
+  .stat b{font-size:23px;}
+  .foot-grid{grid-template-columns:1fr;}
+  .res-grid{grid-template-columns:1fr;}
+  .output{padding:16px;font-size:14.5px;}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}html{scroll-behavior:auto;}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#home"><span class="seal">宝</span> 国宝 · AI 解说台</a>
+    <button class="nav-toggle" id="navToggle" aria-label="展开导航">菜单 ☰</button>
+    <nav class="nav" id="nav">
+      <a href="#gallery">文物长廊</a>
+      <a href="#studio">AI 解说工作台</a>
+      <a href="#episodes">分集索引</a>
+      <a href="#about">关于本作品</a>
+      <a class="ext" href="https://jishi.cctv.com/special/djsb/guobao" target="_blank" rel="noopener noreferrer">央视网官方专题</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="home">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">《人工智能基础与应用》课程大作业 · 交互网页作品</div>
+        <h1>让国宝，<br><em>自己开口</em>。</h1>
+        <p class="hero-lead">以央视百集纪录片<strong>《如果国宝会说话》</strong>中的十件国宝为蓝本，做一个<strong>可切换风格、可朗读、可追问、可溯源</strong>的 AI 文物解说台。每一段解说词，都能一键回到原始分集与馆藏资料。</p>
+        <p class="hero-note">AI × 文博交叉选题 · 从八千年前的贾湖骨笛，到东汉的铜奔马</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#studio">进入 AI 解说台 ↗</a>
+          <a class="btn btn-ghost" href="#gallery">浏览十件国宝</a>
+          <a class="btn btn-ghost" href="#episodes">查看分集直链</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="halo"></div>
+        <svg class="sunbird" viewBox="0 0 400 400" fill="none" aria-label="太阳神鸟纹样装饰环">
+          <circle cx="200" cy="200" r="188" stroke="currentColor" stroke-width="1.2" opacity=".4"/>
+          <circle cx="200" cy="200" r="168" stroke="currentColor" stroke-width="5" opacity=".75"/>
+          <circle cx="200" cy="200" r="150" stroke="currentColor" stroke-width="1" opacity=".4"/>
+          <g stroke="currentColor" stroke-width="2.2" opacity=".7" stroke-linecap="round">
+            <path d="M200 108v18M246 116l-13 13M292 154l-17 9M292 246l-17-9M246 284l-13-13M200 292v-18M154 284l13-13M108 246l17-9M108 154l17 9M154 116l13 13"/>
+          </g>
+          <g fill="currentColor" opacity=".55">
+            <path d="M200 94c9 8 9 17 0 25-9-8-9-17 0-25Z"/>
+            <path d="M306 200c-8 9-17 9-25 0 8-9 17-9 25 0Z"/>
+            <path d="M200 306c-9-8-9-17 0-25 9 8 9 17 0 25Z"/>
+            <path d="M94 200c8-9 17-9 25 0-8 9-17 9-25 0Z"/>
+          </g>
+        </svg>
+        <div class="hero-photo"><img src="images/taiyangshenniao.jpg" alt="太阳神鸟金箔实物照片"></div>
+        <div class="art-caption">太阳神鸟金箔 · 商周 · 成都金沙遗址博物馆藏</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>10</b><span>件《如果国宝会说话》国宝</span></div>
+      <div class="stat"><b>4</b><span>种 AI 解说风格</span></div>
+      <div class="stat"><b>10</b><span>个央视网官方分集直链</span></div>
+      <div class="stat"><b>8000<span style="font-size:16px">年</span></b><span>从贾湖骨笛到铜奔马</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">壹 / COLLECTION</div><h2>文物长廊</h2><p>十件国宝均出自《如果国宝会说话》第一季、第二季，按时代排列。点击任意一件，即可进入 AI 解说工作台。</p></div>
+      <a href="https://tv.cctv.com/2017/12/27/VIDA8q5lvqEcNEMsMEEonT6o171227.shtml" target="_blank" rel="noopener noreferrer" style="font-size:13px">在央视网观看网络版全 50 集 ↗</a>
+    </div>
+    <div class="filters" id="filters"><span class="lbl">按时代筛选</span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="studio">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">贰 / AI NARRATOR</div><h2>AI 解说工作台</h2><p>选一件国宝 → 选一种讲法 → 生成解说词 → 朗读、追问、跳转到央视原片。所有事实信息都附有可核对的原始链接。</p></div>
+      <div style="font-size:12px;color:var(--ink-3);max-width:270px;line-height:1.8">提示：点击输出区可立即跳过打字动画；朗读使用浏览器内置语音合成。</div>
+    </div>
+    <div class="studio-grid">
+      <div class="panel info-panel" id="infoPanel"></div>
+      <div class="panel console">
+        <div class="console-head">
+          <span class="dot"></span><b>AI 解说员 · 在线</b>
+          <span class="badge">离线知识库 / 规则式生成</span>
+          <span class="progress">已解锁 <b id="progressNum">0</b> / 10</span>
+        </div>
+        <div class="console-body">
+          <div class="mode-row" id="modeRow"><span class="lbl">解说风格</span></div>
+          <div class="action-row">
+            <button class="btn btn-primary" id="genBtn">生成解说词</button>
+            <button class="btn btn-ghost" id="againBtn">换一种讲法</button>
+          </div>
+          <div class="output" id="output" aria-live="polite"></div>
+          <div class="tools">
+            <button class="btn-mini" id="speakBtn">朗读解说</button>
+            <button class="btn-mini" id="stopBtn">停止朗读</button>
+            <button class="btn-mini" id="copyBtn">复制文案</button>
+            <span class="hint">文案可用于展签、导览稿或课堂分享</span>
+          </div>
+          <div class="ask">
+            <h4>向国宝提问</h4>
+            <p class="tip">演示型问答：基于本件文物的知识条目做关键词匹配，可直接点选下面的问题。</p>
+            <div class="ask-chips" id="askChips"></div>
+            <div class="ask-input">
+              <input id="askInput" type="text" placeholder="例如：你为什么叫这个名字？" aria-label="向国宝提问">
+              <button class="btn btn-ghost" id="askBtn">提问</button>
+            </div>
+            <div class="answer" id="answer"></div>
+          </div>
+          <p class="disclaimer"><strong>关于「AI」的说明：</strong>本页解说词由本地结构化知识库 + 多风格模板实时生成，用于演示「AI 辅助内容生产」的完整交互流程，<strong>并非实时调用大模型</strong>。知识条目与分集链接均可点击溯源；接入大模型 API 后，同一界面即可替换为真正的生成式解说。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="episodes">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">叁 / SOURCES</div><h2>《如果国宝会说话》分集索引</h2><p>本页全部文物的分集归属，依据央视网官方片单核对；「观看原片」链接直达央视网对应单集页面（外部站点，新窗口打开）。</p></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>集数</th><th>文物</th><th>分集标题</th><th>季别</th><th>时代</th><th>央视网</th></tr></thead>
+        <tbody id="epTable"></tbody>
+      </table>
+    </div>
+    <div class="ext-links">
+      <a href="https://jishi.cctv.com/special/djsb/guobao" target="_blank" rel="noopener noreferrer">央视网《如果国宝会说话》官方专题 ↗</a>
+      <a href="https://tv.cctv.com/2017/12/27/VIDA8q5lvqEcNEMsMEEonT6o171227.shtml" target="_blank" rel="noopener noreferrer">央视网 · 网络版 1–50 集合集 ↗</a>
+      <a href="https://tv.cctv.com/2017/12/29/VIDAMZlRMuEdLK4MFt2vlhmC171229.shtml" target="_blank" rel="noopener noreferrer">央视网 · 百集纪录片介绍页 ↗</a>
+      <a href="https://baike.baidu.com/item/如果国宝会说话" target="_blank" rel="noopener noreferrer">百度百科 · 如果国宝会说话 ↗</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">肆 / PROJECT</div><h2>关于本作品</h2><p>对应《人工智能基础与应用》实验报告大纲的六个章节，便于把本页作为「作品成果展示」的可访问链接直接写入报告的「成果链接」一栏。</p></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3><i>1</i>项目概述</h3>
+        <p><strong>项目名称：</strong>如果国宝会说话 · AI 文物解说台；<strong>作品形式：</strong>单文件交互式网页。</p>
+        <p><strong>选题背景：</strong>纪录片每集只有 5 分钟，信息密度高，却缺少「按需切换讲法、当场追问、一键溯源」的入口。<strong>目标用户：</strong>中学生、通识课学习者与文博爱好者；适用于课前预习、展厅导览辅助与碎片化阅读。</p>
+        <p><strong>选题原因与价值：</strong>AI × 文博交叉，把单向「看片」变成可对话的「听国宝自己说」，同时坚持每条知识都能回到官方片单与馆藏资料。</p>
+      </div>
+      <div class="about-card">
+        <h3><i>2</i>目标与方案设计</h3>
+        <ul>
+          <li>为目标观众提供四种可切换的解说风格（考据 / 诗意 / 少年 / 速览）。</li>
+          <li>提供朗读、复制、追问等轻量交互，降低文博内容的阅读门槛。</li>
+          <li><strong>技术原理：</strong>结构化知识条目 + 风格模板 + 关键词匹配，前端纯 JS 生成，无后端、无构建、无外部依赖。</li>
+          <li><strong>模块结构：</strong>数据层（10 件文物）→ 生成层（4 套模板）→ 交互层（筛选/打字机/语音/提问）→ 溯源层（央视分集 + 馆方与百科链接）。</li>
+          <li><strong>界面风格：</strong>宣纸米白、朱砂、青铜与描金，标题用宋体；操作流程为「选文物 → 选风格 → 生成 → 朗读或追问 → 跳转原片」。</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3><i>3</i>制作工具与实施过程</h3>
+        <p><strong>AI 辅助：</strong>资料检索与片单核对、解说词多风格改写、真实文物配图的批量检索与候选筛选、前端代码骨架、多轮版式迭代。</p>
+        <p><strong>人工完成：</strong>选题与十件文物清单核定、逐条验证央视网分集链接、事实与年代校订、逐张挑选主体完整无水印的实物照、可访问性与响应式调整、内容审校。</p>
+        <p><strong>步骤：</strong>读报告要求 → 定选题与文物清单 → 核实分集与馆藏 → 建知识库 → 写生成逻辑与界面 → 检索并本地化真实配图 → 逐轮测试与修改 → 整理溯源链接与运行说明。</p>
+      </div>
+      <div class="about-card">
+        <h3><i>4</i>作品成果展示</h3>
+        <p>核心功能：文物筛选长廊、四风格 AI 解说、打字机输出、语音朗读、文案复制、演示型问答、解锁进度记录、分集直链索引、报告大纲映射区。</p>
+        <p>十件国宝的真实实物照片已本地化存放于 <code style="font-size:12px">images/</code>，无需联网即可显示。完整使用流程即本页从上到下的动线；成果链接可直接填 <code style="font-size:12px">index.html</code> 部署后的 GitHub Pages 地址，截图可用浏览器自带截图或打印功能取得。</p>
+        <p style="color:var(--cinnabar)">所有外链均为真实可访问的官方页面，可现场点击验证。</p>
+      </div>
+      <div class="about-card">
+        <h3><i>5</i>总结与学习体会</h3>
+        <p><strong>完成情况：</strong>十件文物、四种讲法与全部分集溯源链接均已实现，页面在桌面与手机端均可正常使用。</p>
+        <p><strong>不足：</strong>目前是离线知识库而非实时大模型；实物照片来自公开网络检索，虽已标注来源，正式发布前仍需逐一确认授权或替换为馆方授权图；语音依赖浏览器内置语音合成。</p>
+        <p><strong>改进方向：</strong>接入大模型 API 并保留引用校验、接入博物馆开放数据、增加多语种与无障碍支持。</p>
+        <p><strong>体会：</strong>AI 极大加快了文案与代码草稿的产出，但年代、出土信息、分集编号这类事实必须逐条人工核对；AI 擅长「生成」，可信度仍由人负责。</p>
+      </div>
+      <div class="about-card">
+        <h3><i>6</i>AI 协作与迭代改进</h3>
+        <table class="iter">
+          <thead><tr><th>轮次</th><th>发现的问题 / 提示词要点</th><th>判断与效果</th></tr></thead>
+          <tbody>
+            <tr><td>第 1 轮</td><td>初版只有卡片与静态介绍，「AI」体现不足。要求：加入可切换风格的生成式解说与交互终端。</td><td>采纳四风格模板 + 打字机输出；保留静态知识条目作为可核对底座。</td></tr>
+            <tr><td>第 2 轮</td><td>AI 给出的分集编号与链接存在错配风险。要求：只使用央视网可验证的官方片单与单集地址。</td><td>逐条核对后替换为 10 个真实直链，删去无法验证的链接，并加「资料来源」区。</td></tr>
+            <tr><td>第 3 轮</td><td>移动端排版拥挤，外部资源可能失效。要求：响应式重构、资源全部本地化。</td><td>补充断点与减少动效偏好；页面零外部依赖，离线也能完整运行。</td></tr>
+            <tr><td>第 4 轮</td><td>矢量意象图虽无版权顾虑，但观众看不清文物真容。要求：换成十件国宝的真实实物照片，且不能拖慢加载。</td><td>逐张筛选主体完整、无明显水印的实物照；统一处理成 4:3 卡片图并本地存放于 images/，原图用于详情面板，检索来源记录于 sources.json。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="run">
+      <h3>运行说明（代码类作品附）</h3>
+      <ol>
+        <li>本项目由 <code>index.html</code> 与 <code>images/</code> 图片目录组成，无依赖、无需安装、无需构建；<strong>直接双击 index.html 用浏览器打开</strong>即可完整运行（图片已本地化，离线也能显示）。</li>
+        <li>如需公网访问：新建 GitHub 仓库 → 上传 <code>index.html</code> <strong>和整个 <code>images/</code> 目录</strong> → Settings → Pages → Source 选择 <code>main</code> 分支 / <code>root</code> 目录 → 保存后获得 <code>https://用户名.github.io/仓库名/</code>。</li>
+        <li>把上一步得到的网址填入实验报告封面的「成果链接」一栏，即为可访问的作品链接。</li>
+        <li>朗读功能需浏览器支持 Web Speech API（Chrome / Edge 等）；不支持时其余功能不受影响。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h3>如果国宝会说话 · AI 文物解说台</h3>
+        <p>《人工智能基础与应用》课程大作业交互网页作品。十件国宝的实物照片经公开网络检索整理并本地存放，仅用于教学展示，版权归原摄影者及相关机构所有；文字内容依据公开资料整理，年代、出土与馆藏信息建议以馆方公布为准。页面不包含任何商业用途内容。</p>
+        <p style="font-size:12px;color:var(--ink-3)">外部链接均指向央视网、国家文物局及博物馆等官方站点；图片检索来源记录见 <code style="font-size:11.5px">images/sources.json</code>，版权归原作者所有。</p>
+      </div>
+      <div>
+        <h3>官方资源 · 延伸阅读</h3>
+        <div class="res-grid">
+          <a href="https://jishi.cctv.com/special/djsb/guobao" target="_blank" rel="noopener noreferrer">央视网《如果国宝会说话》专题</a>
+          <a href="https://tv.cctv.com/2017/12/27/VIDA8q5lvqEcNEMsMEEonT6o171227.shtml" target="_blank" rel="noopener noreferrer">央视网 网络版 1–50 集</a>
+          <a href="https://tv.cctv.com/2017/12/29/VIDAMZlRMuEdLK4MFt2vlhmC171229.shtml" target="_blank" rel="noopener noreferrer">央视网 百集纪录片主页</a>
+          <a href="https://www.ncha.gov.cn/" target="_blank" rel="noopener noreferrer">国家文物局</a>
+          <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener noreferrer">中国国家博物馆</a>
+          <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener noreferrer">故宫博物院</a>
+          <a href="https://www.hbww.org.cn/" target="_blank" rel="noopener noreferrer">湖北省博物馆</a>
+          <a href="https://www.hnmuseum.com/" target="_blank" rel="noopener noreferrer">湖南博物院</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>AI × 文博 · 交互式网页作品 · 2026</span>
+      <span>纯静态 / 零外部依赖 / 图片本地化可离线运行 · 建议使用 Chrome、Edge 浏览</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 文物知识库 ============ */
+const CCTV_HOME = 'https://jishi.cctv.com/special/djsb/guobao';
+const DATA = [
+{
+  id:'rentouhu', name:'人头壶', alias:'人头形陶壶', era:'新石器时代 · 仰韶文化', period:'新石器', age:'约 6000 年前',
+  site:'陕西西安半坡遗址', museum:'西安半坡博物馆', material:'细泥红陶', ep:1, season:'第一季', epTitle:'最初的凝望',
+  epUrl:'https://tv.cctv.com/2018/01/03/VIDECdUBrYnXVOO9kIZo7MTn180103.shtml',
+  baike:'https://baike.baidu.com/item/人头壶', accent:'#a8553a',
+  tags:['人面','陶器','凝望','仰韶文化'],
+  one:'六千年前，一位陶工把一张脸，安放在了盛水的壶上。',
+  facts:['1953 年出土于陕西西安半坡遗址，属新石器时代仰韶文化','壶身塑成人首形，眼与口以堆塑、镂孔表现，顶部开孔用于注水','陶器上出现完整的人的面孔，被视作先民开始把「自我」投射到器物上的早期例证','它是《如果国宝会说话》第一季第一集，因为文明的第一个动作，是抬头凝望'],
+  poetic:'那时候还没有文字，没有青铜，也没有城。一个人把泥捧在手里，捏出了自己的眉眼，又把它做成一只可以盛水的壶。水从她的头顶注入，从她的身体里流出。她不说话，只是微微抬着下巴，看着六千年后同样在看着她的我们。',
+  kid:'想象一下：你有一个水壶，壶上长着一张脸，还会一直盯着你看——是不是有点酷？六千年前的陶工就是这么玩的。没有机器，全靠一双手把泥巴捏成人脸，再烧成陶器。',
+  quote:'我们凝望着最初的凝望，望见生命的力量。',
+  qa:[
+    {k:['名字','叫什么','称呼','为什么叫'],a:'因为壶的上部被塑成了一张人的面孔，所以叫「人头壶」（也称人头形陶壶）。它本质上仍是一件实用的盛水陶器。'},
+    {k:['哪里','出土','发现','藏','博物馆'],a:'1953 年出土于陕西西安半坡遗址，现藏西安半坡博物馆，属于仰韶文化。'},
+    {k:['多久','年代','多少年','岁','老'],a:'距今约六千年，属于新石器时代仰韶文化——比甲骨文还早了三千多年。'},
+    {k:['第一','开篇','为什么选'],a:'因为它呈现了「人第一次认真看自己、看世界」的瞬间，被纪录片选作百集开篇，分集名叫《最初的凝望》。'}
+  ]
+},
+{
+  id:'jiagudizi', name:'贾湖骨笛', alias:'骨笛', era:'新石器时代 · 裴李岗文化', period:'新石器', age:'距今约 8000—9000 年',
+  site:'河南舞阳贾湖遗址', museum:'河南博物院', material:'鹤类尺骨', ep:2, season:'第一季', epTitle:'穿越九千年的笛声',
+  epUrl:'https://tv.cctv.com/2018/01/03/VIDEDk8blSaFre3tiQnXSWkd180103.shtml',
+  baike:'https://baike.baidu.com/item/贾湖骨笛', accent:'#9c7b45',
+  tags:['音乐','七声音阶','骨器','贾湖'],
+  one:'一支用鹤骨做成的笛子，把九千年前的一个音，送到了今天。',
+  facts:['出土于河南舞阳贾湖遗址，距今约 8000—9000 年，是中国目前发现年代最早的乐器之一','以鹤类禽鸟的尺骨制成，管身开有七个音孔，可吹奏出接近七声音阶的旋律','它的出现说明，先民在农耕定居之初就已具备相当成熟的音高观念与制作工艺','纪录片第二集用它的原声作为开场，让九千年前的笛声重新被听见'],
+  poetic:'九千年前的一个清晨，有人把一只鹤的骨头磨成管，钻出七个孔，然后吹了一声。那一声穿过黄河的芦苇、穿过甲骨与青铜、穿过所有朝代，落进我们的耳朵里。文明最早的证据，不是文字，是一个还愿意抬头听音的人。',
+  kid:'一根鸟骨头，钻上七个小洞，就能吹出 do re mi——九千年前的人已经会做乐器啦！比金字塔还早，比文字还早。下次上音乐课，可以想想这支「骨头笛子」。',
+  quote:'九千年前的笛声，是文明最早的回声。',
+  qa:[
+    {k:['什么做','材料','骨','鹤'],a:'用鹤类禽鸟的尺骨（翅膀上的长骨）磨制而成，所以叫「骨笛」。'},
+    {k:['几个孔','音','七声','能吹'],a:'管身一般开有七个音孔，测音研究显示它已能吹奏接近七声音阶的音列，这是它最了不起的地方。'},
+    {k:['哪里','出土','藏','博物馆'],a:'出土于河南舞阳贾湖遗址，现藏河南博物院。'},
+    {k:['多久','年代',' oldest','最'],a:'距今约 8000—9000 年，是中国已发现年代最早的乐器之一。'}
+  ]
+},
+{
+  id:'taoyingding', name:'陶鹰鼎', alias:'陶鹰形器', era:'新石器时代 · 仰韶文化', period:'新石器', age:'约 6000 年前',
+  site:'陕西华县太平庄', museum:'中国国家博物馆', material:'陶', ep:3, season:'第一季', epTitle:'陶，醉了六千年',
+  epUrl:'https://tv.cctv.com/2018/01/03/VIDEgKRIVSpsmEUGVNTs4NGs180103.shtml',
+  baike:'https://baike.baidu.com/item/陶鹰鼎', accent:'#8a6244',
+  tags:['鹰','鼎','禁止出境','仰韶'],
+  one:'六千年前的一只鹰，收起翅膀，把自己变成了一口鼎。',
+  facts:['1957 年出土于陕西华县（今渭南市华州区）太平庄，属仰韶文化庙底沟类型','整体塑成伫立的鹰形，鹰首与喙为器身的一部分，双足与尾部构成三足支撑','兼具实用容器与动物雕塑双重身份，是新石器时代陶塑中极少见的写实佳作','属首批禁止出国（境）展览文物，现藏中国国家博物馆'],
+  poetic:'它本来该飞的。可陶工让它把翅膀收拢，把身体撑成一只鼎，用两只脚和尾巴稳稳站在地上。六千年里，它替人盛过谷物、盛过水，也就这样替人把「飞」的念头，留在了灶火旁边。',
+  kid:'这只鹰有点「胖萌」：它不飞，蹲下来当了一口锅。最妙的是工匠用它的两只脚加尾巴当三条腿，站得特别稳——六千年前的设计师，已经很懂结构了。',
+  quote:'陶，醉了六千年；鹰，收起翅膀，守着人间烟火。',
+  qa:[
+    {k:['名字','为什么叫','鼎','鹰'],a:'整体被塑成一只伫立的鹰，同时又是可盛物的三足容器（鼎），故名「陶鹰鼎」。'},
+    {k:['哪里','出土','藏','博物馆'],a:'1957 年出土于陕西华县太平庄，现藏中国国家博物馆。'},
+    {k:['禁止','出境','珍贵','国宝'],a:'它属于首批禁止出国（境）展览文物，可见其稀有与重要。'},
+    {k:['多久','年代','六千'],a:'距今约六千年，属新石器时代仰韶文化庙底沟类型。'}
+  ]
+},
+{
+  id:'houmuwuding', name:'后母戊鼎', alias:'司母戊鼎', era:'商代晚期', period:'商周', age:'约公元前 13—前 11 世纪',
+  site:'河南安阳殷墟', museum:'中国国家博物馆', material:'青铜', ep:10, season:'第一季', epTitle:'国之重器',
+  epUrl:'https://tv.cctv.com/2018/01/02/VIDEhYltmSRm3iD0iPnbvIBV180102.shtml',
+  baike:'https://baike.baidu.com/item/后母戊鼎', accent:'#5c7b64',
+  tags:['青铜','礼器','832.84 公斤','殷墟'],
+  one:'八百三十二公斤的青铜，把「国之重器」四个字，铸成了实物。',
+  facts:['1939 年出土于河南安阳殷墟，为商代晚期王室祭祀用青铜方鼎','通高约 133 厘米，重约 832.84 公斤，是迄今所见最重的古代青铜礼器','腹内壁铸铭文「后母戊」，是商王为祭祀母亲所铸；旧释「司母戊」','鼎身饰饕餮纹、夔龙纹，采用分铸法与多块陶范合铸，代表商代铸造工艺的顶峰'],
+  poetic:'它太重了，重到不像一件器物，更像一段被浇铸成型的时间。三千多年前的工匠要把多少座熔炉同时点燃，才能让铜液在同一瞬间流进范里？他们没有留下名字，只留下一个民族的力气。',
+  kid:'这口「大锅」有八百多公斤，相当于十几个成年人叠在一起！它不是用来煮饭的，是商王祭祀母亲用的礼器。想想看，三千多年前要同时开好多座炉子才能一次浇铸成功。',
+  quote:'国之重器，重的不只是铜，还有铸造它的那个时代。',
+  qa:[
+    {k:['多重','重量','公斤','大'],a:'重约 832.84 公斤，通高约 133 厘米，是迄今所见最重的古代青铜礼器。'},
+    {k:['名字','后母','司母','为什么叫'],a:'腹内壁有铭文「后母戊」，意为商王祭祀母亲「戊」；过去多释读为「司母戊」，今多作「后母戊鼎」。'},
+    {k:['哪里','出土','藏','博物馆'],a:'1939 年出土于河南安阳殷墟，现藏中国国家博物馆。'},
+    {k:['做什么','用途','祭祀','礼器'],a:'是商代王室祭祀用的青铜礼器，不是日常炊具；鼎在商周是权力与等级的象征。'}
+  ]
+},
+{
+  id:'hezun', name:'何尊', alias:'西周何尊', era:'西周早期', period:'商周', age:'约公元前 11 世纪',
+  site:'陕西宝鸡贾村镇', museum:'宝鸡青铜器博物院', material:'青铜', ep:14, season:'第一季', epTitle:'这里有中国',
+  epUrl:'https://tv.cctv.com/2018/01/08/VIDEDsVP8Ci8p3diZQAe9bxI180108.shtml',
+  baike:'https://baike.baidu.com/item/何尊', accent:'#6d7f5e',
+  tags:['宅兹中国','铭文','西周','宝鸡'],
+  one:'一百二十二字铭文里，藏着「中国」两个字最早的样子。',
+  facts:['1963 年出土于陕西宝鸡贾村镇，为西周早期贵族「何」所作的青铜酒器','器内底铸有 122 字铭文，记载周成王营建洛邑、诰命宗小子之事','铭文中「宅兹中国」是迄今所见「中国」一词最早的文字记录','器身有透雕扉棱与卷角饕餮纹，属首批禁止出国（境）展览文物'],
+  poetic:'一个叫「何」的年轻人，把周王对他说的话，一字一字铸进铜器底部。他大概没想到，三千年后，人们蹲在灯下辨认那些笔画，只为找到两个字的出处：中国。那时的「中国」指中原、指天下之中；而今天，它装下了整整一片山河。',
+  kid:'你每天都在说「中国」，但这两个字最早出现在哪里？就在这件青铜酒器的底部，写作「宅兹中国」，意思是「住在这天下的中央」。三千年前的一句话，变成了一个国家的名字。',
+  quote:'「宅兹中国」——两个字，从三千年前走到今天。',
+  qa:[
+    {k:['中国','宅兹','铭文','字'],a:'器内底 122 字铭文中出现「宅兹中国」，是迄今所见「中国」一词最早的文字记录；当时指以洛阳为中心的中原地区。'},
+    {k:['名字','为什么叫','何'],a:'作器者是西周贵族「何」，故名「何尊」；「尊」是盛酒器的类名。'},
+    {k:['哪里','出土','藏','博物馆'],a:'1963 年出土于陕西宝鸡贾村镇，现藏宝鸡青铜器博物院。'},
+    {k:['多少字','122','铭文长'],a:'铭文共 122 字，内容涉及周成王营建洛邑与对宗小子的诰命，史料价值极高。'}
+  ]
+},
+{
+  id:'taiyangshenniao', name:'太阳神鸟金箔', alias:'四鸟绕日金饰', era:'商周时期', period:'商周', age:'约 3000 年前',
+  site:'四川成都金沙遗址', museum:'成都金沙遗址博物馆', material:'金', ep:18, season:'第一季', epTitle:'照耀古今的光芒',
+  epUrl:'https://tv.cctv.com/2018/01/04/VIDEAwYr4ENpFP6qdrR6tb0c180104.shtml',
+  baike:'https://baike.baidu.com/item/太阳神鸟金饰', accent:'#b08d47',
+  tags:['金沙','四鸟绕日','十二道光芒','文化遗产标志'],
+  one:'厚度只有 0.02 厘米的黄金上，四只鸟追着太阳飞了三千年。',
+  facts:['2001 年出土于四川成都金沙遗址，属商周时期古蜀文明','外径约 12.5 厘米，厚度仅约 0.02 厘米，含金量高达九成以上','图案分内外两层：内层十二道旋转光芒，外层四只等距逆时针飞行的神鸟','被国家文物局定为中国文化遗产标志，并搭载过神舟飞船进入太空'],
+  poetic:'古蜀人把太阳剪成十二道旋转的光，再让四只鸟沿着光的外圈一直飞。他们没有留下文字，却用一张薄得几乎透明的金片，说清了四季、十二月与对光的全部信仰。三千年后，这束光仍在城市的上空转着。',
+  kid:'这张「金箔纸」比头发丝还薄，上面有四只小鸟绕着太阳飞，外面一圈是十二道光芒——有人说它代表十二个月或一天十二个时辰。现在它还是中国文化遗产的标志哦。',
+  quote:'十二道光芒，四只神鸟，一转就是三千年。',
+  qa:[
+    {k:['多薄','厚','重量','尺寸'],a:'外径约 12.5 厘米，厚度仅约 0.02 厘米，含金量九成以上，薄得几乎透光。'},
+    {k:['四','鸟','十二','图案','意思'],a:'内层是十二道旋转的太阳光芒，外层是四只逆时针飞行的神鸟；常解读为十二月、四季或古蜀人的太阳崇拜。'},
+    {k:['哪里','出土','藏','金沙'],a:'2001 年出土于四川成都金沙遗址，现藏成都金沙遗址博物馆。'},
+    {k:['标志','文化遗产','用处','今天'],a:'已被定为中国文化遗产标志，本页顶部圆形主视觉就是它的实物照片，外圈装饰环由这一纹样简化而来。'}
+  ]
+},
+{
+  id:'zenghouyi', name:'曾侯乙编钟', alias:'曾侯乙钟', era:'战国早期', period:'战国', age:'约公元前 5 世纪',
+  site:'湖北随州擂鼓墩曾侯乙墓', museum:'湖北省博物馆', material:'青铜', ep:28, season:'第二季', epTitle:'中国之声',
+  epUrl:'https://tv.cctv.com/2018/07/23/VIDEIYbtMgy1UqS4O2uOjpyG180723.shtml',
+  baike:'https://baike.baidu.com/item/曾侯乙编钟', accent:'#557a68',
+  tags:['一钟双音','十二律','礼乐','65 件'],
+  one:'六十五枚青铜钟，一钟双音，把两千四百年前的中国之声留在了人间。',
+  facts:['1978 年出土于湖北随州擂鼓墩曾侯乙墓，属战国早期','全套共 65 件，分三层悬挂于钟架，总重逾两吨，钟体铭刻大量乐律文字','绝大多数钟可敲击正鼓、侧鼓两处发出两个不同音，即「一钟双音」','音域宽广、十二律俱全，改写了人们对先秦音乐水平的认识'],
+  poetic:'两千四百年前的一个夜晚，钟架下站着乐师，槌落，一个音从钟的正面醒来；槌再落，另一个音从侧面醒来。同一块青铜里住着两个音，像同一段历史里住着两种命运。它们没有沉默，只是等了很久，等到有人重新把它们挂起来。',
+  kid:'一口钟能敲出两个不同的音，你信吗？敲正面是一个音，敲侧面又是一个音，这叫「一钟双音」。整套有 65 枚，挂满三层架子，比一支交响乐团还气派。',
+  quote:'一钟双音，十二律俱全——这是中国的声音。',
+  qa:[
+    {k:['多少','65','件数','几口'],a:'全套共 65 件，分三层八组悬挂在曲尺形钟架上，总重量超过两吨。'},
+    {k:['双音','两个音','原理','一钟'],a:'多数钟的正鼓部与侧鼓部可发出两个相差三度的音，称「一钟双音」，是先秦乐律与铸造工艺的高度成就。'},
+    {k:['哪里','出土','藏','博物馆'],a:'1978 年出土于湖北随州擂鼓墩曾侯乙墓，现藏湖北省博物馆。'},
+    {k:['铭文','乐律','字','十二律'],a:'钟体与钟架刻有大量乐律铭文，记录各诸侯国律名对应关系，是研究先秦音乐史的一手材料。'}
+  ]
+},
+{
+  id:'changxingongdeng', name:'长信宫灯', alias:'西汉长信宫灯', era:'西汉', period:'秦汉', age:'约公元前 2 世纪',
+  site:'河北满城中山靖王刘胜妻窦绾墓', museum:'河北博物院', material:'鎏金青铜', ep:41, season:'第二季', epTitle:'来自汉代的一束光',
+  epUrl:'https://tv.cctv.com/2018/07/26/VIDEGjNpY3xcdovClfNY6RF0180726.shtml',
+  baike:'https://baike.baidu.com/item/长信宫灯', accent:'#9a7b3f',
+  tags:['环保','导烟','可调节','中华第一灯'],
+  one:'两千年前的一盏灯，已经懂得把烟收进自己的袖子里。',
+  facts:['1968 年出土于河北满城汉墓（中山靖王刘胜之妻窦绾墓），现藏河北博物院','整体为跪坐宫女执灯形象，通体鎏金，由多个部件分铸套合、可拆洗','宫女右臂袖管为中空的导烟通道，燃灯产生的烟尘可导入体内空腔，减少室内污染','灯盘可转动、灯罩可开合，用以调节光照方向与亮度，被誉为「中华第一灯」'],
+  poetic:'她跪坐了两千年，双手托着一盏灯。烟没有飘向天花板，而是顺着她宽大的袖口， quietly 走进身体里；光可以转，可以收，可以只照亮案上那一卷竹简。汉代人不说「环保」这个词，却把体贴做进了一件器物的结构里。',
+  kid:'这盏灯是一位跪坐的宫女举着的。最聪明的是：她的袖子是空心的，点灯冒出来的烟会顺着袖子钻进身体里存着，房间就不呛了；灯罩还能转，想照哪儿就照哪儿。两千年前的「环保设计」！',
+  quote:'来自汉代的一束光，照见的是古人的分寸与体贴。',
+  qa:[
+    {k:['环保','烟','袖','原理'],a:'宫女右臂袖管中空，与体内空腔相通，燃灯的烟尘经袖管导入体内，可减少室内烟气；各部件可拆卸清洗。'},
+    {k:['为什么','调光','转','灯罩'],a:'灯盘可转动、灯罩可开合，能调节照射方向和光线强弱，非常实用。'},
+    {k:['哪里','出土','藏','博物馆'],a:'1968 年出土于河北满城汉墓窦绾墓，现藏河北博物院。'},
+    {k:['名字','长信','宫','叫'],a:'因器物上刻有「长信」字样（与汉代长信宫有关）而得名，通体鎏金，常被称为「中华第一灯」。'}
+  ]
+},
+{
+  id:'sushadanyi', name:'素纱单衣', alias:'素纱襌衣', era:'西汉', period:'秦汉', age:'约公元前 2 世纪',
+  site:'湖南长沙马王堆一号汉墓', museum:'湖南博物院', material:'桑蚕丝', ep:42, season:'第二季', epTitle:'云想衣裳',
+  epUrl:'https://tv.cctv.com/2018/07/26/VIDEOAMNz9fPFj5GKJqfS94Q180726.shtml',
+  baike:'https://baike.baidu.com/item/素纱单衣', accent:'#a8866a',
+  tags:['49 克','马王堆','薄如蝉翼','丝织'],
+  one:'一件不足五十克的单衣，把两千年前的轻盈叠进了方寸之间。',
+  facts:['1972 年出土于湖南长沙马王堆一号汉墓（辛追墓），现藏湖南博物院','衣长逾一米、袖长近两米，重量却不足 50 克，折叠后可放入小盒','纱料为平纹方孔纱，经纬密度极低，蚕丝纤度细于现代常规生丝','代表了西汉缫丝、织造工艺的极高水平，也印证了文献中「薄如蝉翼」的描写'],
+  poetic:'它没有纹样，没有颜色，没有一句夸耀。轻到放在纸上，几乎看不见纸的变形。两千年前的一位女子也许只把它罩在锦衣之外，走过去，像一层雾。丝绸之路上运走的千匹万匹，最后留下的，竟是这一件最轻的。',
+  kid:'一件长袖衣服，叠起来能塞进火柴盒，重量还不到一个鸡蛋——不到 50 克！秘诀是丝特别细、织得特别疏。两千年前的织工，手艺简直像魔法。',
+  quote:'薄如蝉翼，轻若烟雾；最轻的一件，反而最难被时间带走。',
+  qa:[
+    {k:['多重','49','克','轻'],a:'整件重量不足 50 克（常见数据为约 48—49 克），折叠后可放进很小的盒子。'},
+    {k:['哪里','出土','藏','马王堆'],a:'1972 年出土于湖南长沙马王堆一号汉墓，现藏湖南博物院。'},
+    {k:['怎么','工艺','薄','做'],a:'用极细的桑蚕丝织成平纹方孔纱，经纬密度很低，靠的是西汉高超的缫丝与织造技术。'},
+    {k:['穿','用途','怎么穿'],a:'一般认为是罩在锦衣之外的单衣，营造朦胧层次感；具体穿法学界仍有讨论，可结合纪录片与馆方资料了解。'}
+  ]
+},
+{
+  id:'tongbenma', name:'铜奔马', alias:'马踏飞燕 / 马超龙雀', era:'东汉', period:'秦汉', age:'约公元 2 世纪',
+  site:'甘肃武威雷台汉墓', museum:'甘肃省博物馆', material:'青铜', ep:50, season:'第二季', epTitle:'天马行空',
+  epUrl:'https://tv.cctv.com/2018/07/27/VIDEC7OWNMSVvr2gprRp8hhg180727.shtml',
+  baike:'https://baike.baidu.com/item/铜奔马', accent:'#6b7d6a',
+  tags:['中国旅游标志','三足腾空','雷台','东汉'],
+  one:'三只蹄子腾空，一只蹄子踏住飞鸟——东汉人把「快」铸成了形状。',
+  facts:['1969 年出土于甘肃武威雷台汉墓，现藏甘肃省博物馆','通高约 34.5 厘米，骏马三足腾空、右后蹄踏一飞鸟，以飞鸟为整器支点','俗称「马踏飞燕」，但所踏之鸟究竟为何种鸟，学界仍有不同意见，故规范名称为「铜奔马」','1983 年被确定为中国旅游标志，是中国文物中最广为人知的形象之一'],
+  poetic:'怎样让一匹青铜的马跑起来？东汉的工匠没有给它翅膀，只让它一只蹄子轻轻点在一只回首的飞鸟背上。所有的重量、所有的速度，都压在这一点上。于是静止的金属有了风，两千年的展厅里，一直有一匹马没有停下来。',
+  kid:'这匹马只有一只脚着地，踩的还是一只回头的小鸟！工匠用这只鸟当支架，让整匹马看起来像在飞。大家都叫它「马踏飞燕」，其实那只鸟到底是不是燕子，专家们还没完全说定，所以正式名字叫「铜奔马」。',
+  quote:'三足腾空，一足点鸟——静止的青铜，从此有了风。',
+  qa:[
+    {k:['名字','马踏飞燕','为什么叫','飞燕'],a:'俗名「马踏飞燕」，但蹄下飞鸟的种类学界尚有争议，因此规范名称为「铜奔马」；纪录片也特意提醒「它不叫马踏飞燕」。'},
+    {k:['哪里','出土','藏','博物馆'],a:'1969 年出土于甘肃武威雷台汉墓，现藏甘肃省博物馆。'},
+    {k:['原理','支点','站着','平衡'],a:'右后蹄踏在飞鸟上，以飞鸟作为全器支点，既解决力学平衡，又强化了「奔马超越飞鸟」的速度感。'},
+    {k:['旅游','标志','出名','今天'],a:'1983 年被确定为中国旅游标志，是全国认知度最高的文物形象之一。'}
+  ]
+}
+];
+
+/* ============ 状态 ============ */
+let current = DATA[0];
+let mode = 'scholar';
+let filter = '全部';
+let fullText = '';
+let typingTimer = null;
+let speaking = false;
+let visited = [];
+try{ visited = JSON.parse(localStorage.getItem('gb_visited')||'[]'); }catch(e){ visited = []; }
+
+const MODES = [
+  {id:'scholar', label:'考据模式'},
+  {id:'poetic', label:'诗意模式'},
+  {id:'kid', label:'少年模式'},
+  {id:'brief', label:'一分钟速览'}
+];
+const OPENERS = ['〔正在调取知识条目…〕','〔已核对分集与馆藏信息〕','〔生成中：结构化解说〕'];
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1900);
+}
+
+/* ============ 生成解说词 ============ */
+function compose(d,m,variant){
+  const opener = OPENERS[variant % OPENERS.length];
+  if(m==='scholar'){
+    return `${opener}\n\n【考据模式 · ${d.name}】\n\n${d.name}（${d.alias}），${d.era}，${d.material}。${d.site}出土，现藏${d.museum}。\n\n知识条目：\n· ${d.facts.join('\n· ')}\n\n以上条目可与央视网《如果国宝会说话》${d.season}第 ${d.ep} 集《${d.epTitle}》及馆方资料互证。生成式文案仅供展示，事实以官方公布为准。`;
+  }
+  if(m==='poetic'){
+    return `${opener}\n\n【诗意模式 · ${d.name}】\n\n${d.poetic}\n\n「${d.quote}」\n\n—— ${d.name} · ${d.era} · ${d.museum}`;
+  }
+  if(m==='kid'){
+    return `${opener}\n\n【少年模式 · 嗨，我是${d.name}！】\n\n${d.kid}\n\n再记三个小知识点：\n1. 我生活在${d.era}，距今${d.age}。\n2. 我来自${d.site}。\n3. 现在住在${d.museum}。\n\n想知道我到底长什么样？点左边「观看央视原片」，五分钟就够啦！`;
+  }
+  return `${opener}\n\n【一分钟速览 · ${d.name}】\n\n${d.one}\n\n${d.name}｜${d.era}｜${d.museum}\n\n关键词：${d.tags.join(' / ')}\n\n一句话记住我：${d.quote}\n\n对应纪录片：${d.season}第 ${d.ep} 集《${d.epTitle}》。`;
+}
+
+function typeOut(text){
+  clearInterval(typingTimer);
+  const out=$('output');
+  fullText=text;
+  let i=0;
+  out.textContent='';
+  const caret=document.createElement('span');
+  caret.className='caret';
+  typingTimer=setInterval(()=>{
+    if(i>=text.length){ clearInterval(typingTimer); out.textContent=text; out.scrollTop=0; return; }
+    out.textContent=text.slice(0,++i);
+    out.appendChild(caret);
+    if(i%12===0) out.scrollTop=out.scrollHeight;
+  },16);
+  out.onclick=()=>{ clearInterval(typingTimer); out.textContent=text; out.scrollTop=0; };
+}
+
+/* ============ 渲染 ============ */
+function renderFilters(){
+  const periods=['全部','新石器','商周','战国','秦汉'];
+  const box=$('filters');
+  box.innerHTML='<span class="lbl">按时代筛选</span>'+periods.map(p=>`<button class="btn-mini ${filter===p?'active':''}" data-p="${p}">${p}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.p;renderFilters();renderGrid();});
+}
+
+function renderGrid(){
+  const list=filter==='全部'?DATA:DATA.filter(d=>d.period===filter);
+  $('grid').innerHTML=list.map(d=>`
+    <article class="card ${d.id===current.id?'selected':''}" data-id="${d.id}" tabindex="0" role="button" aria-label="查看${d.name}的AI解说">
+      <div class="card-art"><span class="card-ep">${d.season} · 第 ${d.ep} 集</span><img src="images/${d.id}_card.jpg" alt="${d.name}实物照片" loading="lazy" onerror="this.style.display='none'"></div>
+      <div class="card-body">
+        <h3>${d.name}</h3>
+        <div class="card-era">${d.era}</div>
+        <div class="card-meta">${d.museum}<br>《${d.epTitle}》</div>
+        <div class="card-act">听 AI 解说</div>
+      </div>
+    </article>`).join('');
+  $('grid').querySelectorAll('.card').forEach(c=>{
+    const go=()=>select(c.dataset.id,true);
+    c.onclick=go;
+    c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
+  });
+}
+
+function renderInfo(){
+  const d=current;
+  $('infoPanel').style.setProperty('--accent',d.accent);
+  $('infoPanel').innerHTML=`
+    <div class="info-art"><img src="images/${d.id}.jpg" alt="${d.name}实物照片" onerror="this.style.display='none'"></div>
+    <h3>${d.name}</h3>
+    <div class="info-sub">${d.alias} · ${d.age}</div>
+    <dl class="kv">
+      <dt>时代</dt><dd>${d.era}</dd>
+      <dt>出土</dt><dd>${d.site}</dd>
+      <dt>馆藏</dt><dd>${d.museum}</dd>
+      <dt>材质</dt><dd>${d.material}</dd>
+      <dt>分集</dt><dd>${d.season}第 ${d.ep} 集《${d.epTitle}》</dd>
+    </dl>
+    <div class="link-group">
+      <div class="link-title">资料来源 / 可点击溯源</div>
+      <div class="link-list">
+        <a href="${d.epUrl}" target="_blank" rel="noopener noreferrer">央视网 · 观看第 ${d.ep} 集原片 <span class="ar">↗</span></a>
+        <a href="${d.baike}" target="_blank" rel="noopener noreferrer">百科词条 · ${d.name} <span class="ar">↗</span></a>
+        <a href="${CCTV_HOME}" target="_blank" rel="noopener noreferrer">央视网 · 官方分集总片单 <span class="ar">↗</span></a>
+        <a href="https://www.ncha.gov.cn/" target="_blank" rel="noopener noreferrer">国家文物局 · 官方站点 <span class="ar">↗</span></a>
+      </div>
+    </div>
+    <p class="credit">实物照片经公开网络检索整理，仅用于课程作业展示，版权归原摄影者及机构所有；文物信息与高清影像请以上述官方链接为准。</p>`;
+}
+
+function renderModes(){
+  $('modeRow').innerHTML='<span class="lbl">解说风格</span>'+MODES.map(m=>`<button class="btn-mini ${mode===m.id?'active':''}" data-m="${m.id}">${m.label}</button>`).join('');
+  $('modeRow').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    mode=b.dataset.m;renderModes();generate();
+  });
+}
+
+function renderChips(){
+  const qs=['你叫什么名字？','你有多少岁了？','你从哪里来？','最想告诉我们什么？'];
+  $('askChips').innerHTML=qs.map(q=>`<button class="chip">${q}</button>`).join('');
+  $('askChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('askInput').value=c.textContent;ask(c.textContent);});
+}
+
+function renderTable(){
+  $('epTable').innerHTML=DATA.map(d=>`
+    <tr>
+      <td class="num">第 ${d.ep} 集</td>
+      <td class="name">${d.name}</td>
+      <td>《${d.epTitle}》</td>
+      <td><span class="tag ${d.season==='第二季'?'s2':''}">${d.season}</span></td>
+      <td>${d.era}</td>
+      <td><a href="${d.epUrl}" target="_blank" rel="noopener noreferrer">观看原片 ↗</a></td>
+    </tr>`).join('');
+}
+
+function renderProgress(){
+  $('progressNum').textContent=visited.length;
+}
+
+function select(id,scroll){
+  current=DATA.find(d=>d.id===id)||DATA[0];
+  if(!visited.includes(current.id)){ visited.push(current.id); try{localStorage.setItem('gb_visited',JSON.stringify(visited));}catch(e){} }
+  renderGrid();renderInfo();renderProgress();renderChips();
+  $('answer').classList.remove('show');
+  $('askInput').value='';
+  generate();
+  if(scroll) document.getElementById('studio').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+let variant=0;
+function generate(fromAgain){
+  variant=fromAgain?variant+1:variant;
+  typeOut(compose(current,mode,variant));
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  speaking=false;
+}
+
+function ask(q){
+  const text=(q||'').trim();
+  if(!text){toast('先输入一个问题吧');return;}
+  const d=current;
+  const hit=d.qa.find(item=>item.k.some(k=>text.includes(k)));
+  let a;
+  if(hit){
+    a=hit.a;
+  }else if(/名字|叫什么|称呼|你是谁|叫什么名/.test(text)){
+    a=`我叫${d.name}，也叫${d.alias}。${d.one}我属于${d.era}，现在住在${d.museum}。`;
+  }else if(/多少岁|几岁|年代|多久|多老|年龄/.test(text)){
+    a=`我生活在${d.era}，${d.age}。想知道那时候发生了什么，可以去看《如果国宝会说话》${d.season}第 ${d.ep} 集《${d.epTitle}》。`;
+  }else if(/哪里|从哪|出土|发现|藏|老家/.test(text)){
+    a=`我出土于${d.site}，现藏${d.museum}。`;
+  }else if(/想告诉|最想|秘密|故事|意义/.test(text)){
+    a=`${d.quote} —— 如果只能留下一句话，我想说的就是这句。更完整的故事，在央视网第 ${d.ep} 集《${d.epTitle}》里。`;
+  }else{
+    a=`关于「${esc(text)}」，我的离线知识库暂时没有对应条目。可以试试问名字、年代、出土地或用途；也可以点击左侧「观看第 ${d.ep} 集原片」，去央视网找更完整的答案 ↗`;
+  }
+  $('answer').innerHTML=`<b>你问：</b>${esc(text)}<br><b>${d.name}答：</b>${a}`;
+  $('answer').classList.add('show');
+}
+
+/* ============ 交互 ============ */
+$('genBtn').onclick=()=>generate(false);
+$('againBtn').onclick=()=>{ variant++; typeOut(compose(current,mode,variant)); toast('已换一种讲法'); };
+$('speakBtn').onclick=()=>{
+  if(!('speechSynthesis' in window)){toast('当前浏览器不支持语音朗读');return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(fullText.replace(/〔[^〕]*〕|【|】|·/g,' ').slice(0,900));
+  u.lang='zh-CN';u.rate=.92;u.pitch=1;
+  u.onend=()=>speaking=false;
+  window.speechSynthesis.speak(u);speaking=true;toast('开始朗读解说词');
+};
+$('stopBtn').onclick=()=>{
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  clearInterval(typingTimer);$('output').textContent=fullText;$('output').scrollTop=0;speaking=false;toast('已停止');
+};
+$('copyBtn').onclick=async()=>{
+  try{ await navigator.clipboard.writeText(fullText); toast('解说文案已复制'); }
+  catch(e){ const ta=document.createElement('textarea');ta.value=fullText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('解说文案已复制'); }
+};
+$('askBtn').onclick=()=>ask($('askInput').value);
+$('askInput').onkeydown=e=>{if(e.key==='Enter')ask(e.target.value);};
+$('navToggle').onclick=()=>$('nav').classList.toggle('open');
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>$('nav').classList.remove('open'));
+
+renderFilters();renderGrid();renderInfo();renderModes();renderChips();renderTable();renderProgress();select(DATA[0].id,false);
+</script>
+</body>
+</html>

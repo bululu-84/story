@@ -1,0 +1,53 @@
+# 如果国宝会说话 · AI 文物解说台
+
+《人工智能基础与应用》课程大作业交互网页作品。以央视纪录片《如果国宝会说话》第一、二季中的十件国宝为对象，提供按时代筛选、四种风格的 AI 解说词生成、语音朗读、知识问答与分集原文跳转。
+
+## 在线访问
+
+- 当前已部署并验证可访问：https://ai-guobao-guide.app.workbuddy.host/?sharecode=BZKOJGY6FI
+- GitHub 仓库与 GitHub Pages：连接器账号 `bululu-84` 的当前授权缺少「创建仓库」权限，待补充授权后推送；预期 Pages 地址为 `https://bululu-84.github.io/`。
+
+## 本地运行
+
+纯静态站点，**无需安装、无需构建、无需联网**：
+
+1. 双击 `index.html` 用 Chrome / Edge 打开即可完整运行（含真实文物照片）。
+2. 也可启动本地服务：`python3 -m http.server 8080`，然后访问 `http://localhost:8080/`。
+
+> 说明：解说词由页面内置的离线知识库 + 风格模板实时生成，用于演示 AI 辅助内容生产的交互流程，并非实时调用大模型。
+
+## 目录结构
+
+```
+index.html              单页应用（HTML + CSS + 原生 JS，零依赖）
+images/                 十件国宝的真实实物照片（原图 + 4:3 卡片图，共 20 张）
+images/sources.json     图片检索来源留档
+.nojekyll               让 GitHub Pages 跳过 Jekyll 处理
+.github/workflows/      推送时自动执行的站点校验（JS 语法 / 资源完整性 / HTTP 冒烟测试）
+.github/scripts/        verify.mjs 校验脚本
+```
+
+部署时 `index.html` 与整个 `images/` 目录必须一起上传，图片使用相对路径引用。
+
+## 部署到 GitHub Pages
+
+1. 在 GitHub 新建**公开**仓库，推荐命名为 `<用户名>.github.io`（该命名会自动启用 Pages，无需手动配置 Source）。
+2. 把仓库根目录的所有文件推送到 `main` 分支的 `/ (root)`：
+   ```bash
+   git init
+   git add index.html images README.md .nojekyll .github .gitignore
+   git commit -m "Add AI artifact guide site"
+   git branch -M main
+   git remote add origin https://github.com/<用户名>/<仓库名>.git
+   git push -u origin main
+   ```
+3. 若是普通仓库名，还需在 Settings → Pages → Build and deployment 中选择 `Deploy from a branch` → `main` / `root`；访问地址为 `https://<用户名>.github.io/<仓库名>/`。
+4. 推送后 `.github/workflows/verify.yml` 会自动校验站点完整性，Actions 全绿即代表部署产物正常。
+5. 等待约 1 分钟构建，访问 Pages 地址确认页面与图片加载正常。
+
+本项目是静态站点，不存在编译构建步骤；「构建完成」以 Pages 部署成功 + Actions 校验通过 + 线上可访问为准。
+
+## 内容与版权
+
+- 文物史实、馆藏与分集信息依据公开资料整理，外链指向央视网、国家文物局及博物馆等官方站点。
+- 文物照片来自公开网络检索，仅用于课程教学展示，版权归原摄影者及机构所有；检索来源记录见 `images/sources.json`。若正式公开发布，建议替换为馆方授权图片。
