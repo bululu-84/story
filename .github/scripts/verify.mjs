@@ -25,12 +25,14 @@ if (!script) {
   }
 }
 
-// 2. ten artifacts, each with an original photo and a 4:3 card photo
-// only entries inside the artifact dataset carry a "name" field right after id
+// 2. all 100 episodes, each with an original photo and a 4:3 card photo
+// entries carry an "id" followed by "name" (single-quoted legacy / JSON-style)
 const ids = script
-  ? [...new Set([...script[1].matchAll(/id:'([a-z]+)',\s*name:/g)].map((m) => m[1]))]
+  ? [...new Set([...script[1].matchAll(
+      /['"]?id['"]?\s*:\s*['"]([a-z0-9]+)['"]\s*,\s*['"]?name['"]?\s*:/g
+    )].map((m) => m[1]))]
   : [];
-if (ids.length !== 10) errors.push(`expected 10 artifacts, found ${ids.length}`);
+if (ids.length !== 100) errors.push(`expected 100 artifacts, found ${ids.length}`);
 for (const id of ids) {
   for (const f of [`images/${id}.jpg`, `images/${id}_card.jpg`]) {
     if (!exists(f)) errors.push('missing ' + f);
@@ -38,7 +40,7 @@ for (const id of ids) {
 }
 
 // 3. every literal images/*.jpg reference resolves
-const refs = new Set([...html.matchAll(/images\/([a-z_]+\.jpg)/g)].map((m) => m[1]));
+const refs = new Set([...html.matchAll(/images\/([a-z0-9_]+\.jpg)/g)].map((m) => m[1]));
 for (const ref of refs) {
   if (!exists('images/' + ref)) errors.push('missing images/' + ref);
 }
@@ -54,8 +56,14 @@ for (const f of ['.nojekyll', 'README.md', 'images/sources.json']) {
 
 // 5. sanity checks on content
 const cctvLinks = (html.match(/tv\.cctv\.com\//g) || []).length;
-if (cctvLinks < 10) errors.push(`only ${cctvLinks} CCTV episode links found`);
+if (cctvLinks < 100) errors.push(`only ${cctvLinks} CCTV episode links found`);
 if (!/target="_blank"/.test(html)) errors.push('external links missing target="_blank"');
+const sources = exists('images/sources.json')
+  ? JSON.parse(fs.readFileSync(path.join(root, 'images/sources.json'), 'utf8'))
+  : {};
+if (Object.keys(sources).length !== 100) {
+  errors.push(`sources.json has ${Object.keys(sources).length} entries, expected 100`);
+}
 
 console.log(`artifacts: ${ids.length}`);
 console.log(`photo files: ${fs.readdirSync(path.join(root, 'images')).filter((f) => f.endsWith('.jpg')).length}`);
