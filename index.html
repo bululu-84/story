@@ -62,7 +62,7 @@ section{padding:82px 0;border-bottom:1px solid var(--line-2);}
 .nav-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--ink);font-size:13px;}
 
 /* ---------- hero ---------- */
-.hero{border-bottom:1px solid var(--line-2);padding:76px 0 0;overflow:hidden;}
+.hero{border-bottom:1px solid var(--line-2);padding:76px 0 0;overflow:hidden;cursor:pointer;}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;}
 .hero h1{font-family:var(--serif);font-size:clamp(40px,5.6vw,68px);line-height:1.22;margin:16px 0 20px;letter-spacing:.06em;font-weight:600;}
 .hero h1 em{font-style:normal;color:var(--cinnabar);}
@@ -8609,6 +8609,20 @@ $('askBtn').onclick=()=>ask($('askInput').value);
 $('askInput').onkeydown=e=>{if(e.key==='Enter')ask(e.target.value);};
 $('navToggle').onclick=()=>$('nav').classList.toggle('open');
 document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>$('nav').classList.remove('open'));
+
+// 点击首屏任意非按钮/链接区域，平滑跳转到 AI 解说工作台
+$('home').addEventListener('click',e=>{
+  if(e.target.closest('a,button,input,textarea,select')) return;
+  document.getElementById('studio').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('home').setAttribute('tabindex','0');
+$('home').setAttribute('aria-label','点击进入 AI 解说工作台');
+$('home').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ') return;
+  if(e.target.closest('a,button,input,textarea,select')) return;
+  e.preventDefault();
+  document.getElementById('studio').scrollIntoView({behavior:'smooth',block:'start'});
+});
 
 renderFilters();renderGrid();renderInfo();renderModes();renderChips();renderSeasonFilters();renderTable();renderProgress();select(DATA[0].id,false);
 </script>
