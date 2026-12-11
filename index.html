@@ -75,6 +75,9 @@ section{padding:82px 0;border-bottom:1px solid var(--line-2);}
 .btn-primary:hover{background:#922d23;color:#fff;border-color:#922d23;transform:translateY(-2px);}
 .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);}
 .btn-ghost:hover{border-color:var(--cinnabar);color:var(--cinnabar);background:rgba(168,55,43,.04);}
+.btn-repo{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:9px;background:#fffdf7;color:var(--ink);border:1px solid var(--line);font-size:13.5px;letter-spacing:.02em;box-shadow:0 2px 9px rgba(56,44,28,.06);transition:.22s;white-space:nowrap;}
+.btn-repo:hover{border-color:var(--bronze);color:var(--bronze);background:#fff;transform:translateY(-1px);box-shadow:0 5px 15px rgba(56,44,28,.11);}
+.btn-repo .arw{font-size:15px;line-height:1;color:var(--bronze);}
 .btn-mini{padding:7px 13px;font-size:12.5px;border-radius:4px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2);}
 .btn-mini:hover{border-color:var(--cinnabar);color:var(--cinnabar);background:#fff;}
 .btn-mini.active{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar);}
@@ -227,6 +230,7 @@ footer p{font-size:13px;color:var(--ink-2);margin:0 0 14px;line-height:1.9;}
       <a href="#studio">AI 解说工作台</a>
       <a href="#episodes">分集索引</a>
       <a class="ext" href="https://jishi.cctv.com/special/djsb/guobao" target="_blank" rel="noopener noreferrer">央视网官方专题</a>
+      <a class="ext" href="https://github.com/bululu-84/story" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
     </nav>
   </div>
 </header>
@@ -243,6 +247,7 @@ footer p{font-size:13px;color:var(--ink-2);margin:0 0 14px;line-height:1.9;}
           <a class="btn btn-primary" href="#studio">进入 AI 解说台 ↗</a>
           <a class="btn btn-ghost" href="#gallery">浏览全部 100 件国宝</a>
           <a class="btn btn-ghost" href="#episodes">查看分集直链</a>
+          <a class="btn-repo" href="https://github.com/bululu-84/story" target="_blank" rel="noopener noreferrer" title="查看项目源代码与说明文档">GitHub 仓库 <span class="arw">↗</span></a>
         </div>
       </div>
       <div class="hero-art">
@@ -361,7 +366,8 @@ footer p{font-size:13px;color:var(--ink-2);margin:0 0 14px;line-height:1.9;}
         <p style="font-size:12px;color:var(--ink-3)">外部链接均指向央视网、国家文物局及博物馆等官方站点；图片检索来源记录见 <code style="font-size:11.5px">images/sources.json</code>，版权归原作者所有。</p>
       </div>
       <div>
-        <h3>官方资源 · 延伸阅读</h3>
+        <h3>项目说明 · 官方资源 · 延伸阅读</h3>
+        <a class="btn-repo" style="margin-bottom:14px" href="https://github.com/bululu-84/story" target="_blank" rel="noopener noreferrer" title="查看项目源代码与说明文档">GitHub 仓库 · 项目说明与源码 <span class="arw">↗</span></a>
         <div class="res-grid">
           <a href="https://jishi.cctv.com/special/djsb/guobao" target="_blank" rel="noopener noreferrer">央视网《如果国宝会说话》专题</a>
           <a href="https://tv.cctv.com/2017/12/27/VIDA8q5lvqEcNEMsMEEonT6o171227.shtml" target="_blank" rel="noopener noreferrer">央视网 网络版 1–50 集</a>
